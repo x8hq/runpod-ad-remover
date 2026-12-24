@@ -34,12 +34,14 @@ _00004_install_propainter() {
   git -C "$PROPAINTER_DIR" -c advice.detachedHead=false checkout --quiet --force FETCH_HEAD
 }
 
-_00005_install_command() {
+_00005_install_commands() {
   install -m 755 "$HERE/ad_tool.py" /usr/local/bin/ad_tool
+  install -m 755 "$HERE/server.py" /usr/local/bin/ad_marker
+  install -m 644 "$HERE/../web/ad_marker.html" /opt/ad_marker.html
 }
 
 _00002_require_tools
 _00003_install_packages
 _00004_install_propainter
-_00005_install_command
-_00001_log READY "run: ad_tool"
+_00005_install_commands
+_00001_log READY "run: ad_marker (web page) or ad_tool (command line)"

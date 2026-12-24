@@ -126,7 +126,7 @@ def cut(src):
         ffmpeg("-f", "lavfi", "-i", f"color=black:s={cw}x{ch}", "-vf",
                f"drawbox=x={x - cx}:y={y - cy}:w={w}:h={h}:color=white:t=fill",
                "-frames:v", 1, f"masks/{ad['name']}.png")
-        print(f"{ad['name']}: {ad['count']} frames, {cw}x{ch}")
+        print(f"{ad['name']}: {ad['count']} frames, {cw}x{ch}", flush=True)
 
 
 def get_weights(folder):
@@ -240,9 +240,11 @@ def paste(src):
             f"[{label}][c{i}]overlay={cx}:{cy}:enable='between(t,{ad['first'] - frame / 2:.6f},{ad['last'] + frame / 2:.6f})'[v{i}]",
         ]
         label = f"v{i}"
+    print("pasting", flush=True)
     ffmpeg(*inputs, "-filter_complex", ";".join(graph), "-map", f"[{label}]", "-map", "0:a?",
            "-c:v", "libx264", "-crf", 14, "-preset", "slow", "-pix_fmt", "yuv420p",
-           "-c:a", "copy", "final.mp4")
+           "-c:a", "copy", "-movflags", "+faststart", "final.part.mp4")
+    Path("final.part.mp4").replace("final.mp4")
     print("wrote final.mp4")
 
 
